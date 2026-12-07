@@ -26,6 +26,10 @@ from .chore_store import (
     ChoreAuthorityError,
     register_chore_websocket_commands,
 )
+from .climate_schedule_store import (
+    ClimateScheduleAuthority,
+    register_climate_schedule_websocket_commands,
+)
 from .const import (
     CHORE_ACTIONS,
     DOMAIN,
@@ -193,6 +197,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         register_chore_websocket_commands(hass)
         domain_data["chore_websocket_registered"] = True
 
+    schedules = domain_data.get("climate_schedule_authority")
+    if not isinstance(schedules, ClimateScheduleAuthority):
+        schedules = ClimateScheduleAuthority(hass)
+        domain_data["climate_schedule_authority"] = schedules
+    await schedules.async_start()
+
+    if not domain_data.get("climate_schedule_websocket_registered"):
+        register_climate_schedule_websocket_commands(hass)
+        domain_data["climate_schedule_websocket_registered"] = True
+
     if not domain_data.get("static_path_registered"):
         await hass.http.async_register_static_paths(
             [
@@ -288,10 +302,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     authority = hass.data.get(DOMAIN, {}).get("chore_authority")
     if isinstance(authority, ChoreAuthority):
         await authority.async_stop()
+    schedules = hass.data.get(DOMAIN, {}).get("climate_schedule_authority")
+    if isinstance(schedules, ClimateScheduleAuthority):
+        await schedules.async_stop()
     domain_data = hass.data.get(DOMAIN, {})
     if domain_data.get("chore_services_registered"):
         for action in CHORE_ACTIONS:
             hass.services.async_remove(DOMAIN, action)
         domain_data["chore_services_registered"] = False
     domain_data.pop("chore_authority", None)
+    domain_data.pop("climate_schedule_authority", None)
     return unloaded

@@ -1,0 +1,6 @@
+type: new
+audiences:
+  - standalone
+  - home-assistant
+  - hacs
+summary: Home Assistant thermostats can follow a weekly schedule, with a lower temperature or off outside comfort periods.

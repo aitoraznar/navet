@@ -4,6 +4,7 @@ import { EntityCardStoryFrame, noopCardSizeChange } from '@navet/app/storybook/s
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 import advancedDialogMeta, * as advancedDialogStories from '../climate-settings-dialog/climate-advanced-controls.story-fixtures';
+import scheduleDialogMeta, * as scheduleDialogStories from '../climate-settings-dialog/climate-schedule.story-fixtures';
 import dialogMeta, * as dialogStories from '../climate-settings-dialog/climate-settings-dialog.story-fixtures';
 
 function ClimateCardStory(args: Omit<ComponentProps<typeof ClimateCard>, 'onSizeChange'>) {
@@ -110,6 +111,24 @@ export const Dialog: StoryObj<typeof dialogMeta> = {
 export const DialogMobile: StoryObj<typeof dialogMeta> = {
   ...dialogMeta,
   ...dialogStories.Mobile,
+};
+
+export const ScheduleDialogSaved: StoryObj<typeof scheduleDialogMeta> = {
+  ...scheduleDialogMeta,
+  ...scheduleDialogStories.Saved,
+  args: { ...scheduleDialogMeta.args, ...scheduleDialogStories.Saved.args },
+};
+
+export const ScheduleDialogNew: StoryObj<typeof scheduleDialogMeta> = {
+  ...scheduleDialogMeta,
+  ...scheduleDialogStories.New,
+  args: { ...scheduleDialogMeta.args, ...scheduleDialogStories.New.args },
+};
+
+export const ScheduleDialogMobile: StoryObj<typeof scheduleDialogMeta> = {
+  ...scheduleDialogMeta,
+  ...scheduleDialogStories.Mobile,
+  args: { ...scheduleDialogMeta.args, ...scheduleDialogStories.Mobile.args },
 };
 
 export const AdvancedDialogSupported: StoryObj<typeof advancedDialogMeta> = {
