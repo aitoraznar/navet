@@ -334,6 +334,7 @@ export const ClimateCard = memo(function ClimateCard({
       {(dialog?.isOpen ?? controller.isSettingsOpen) ? (
         <ClimateSettingsDialog
           entityId={id}
+          providerId={controller.providerId}
           isOpen={(dialog?.isOpen ?? controller.isSettingsOpen) && !companion?.disabled}
           onOpenChange={dialog?.onOpenChange ?? controller.setIsSettingsOpen}
           onCloseAutoFocus={dialog?.onCloseAutoFocus}

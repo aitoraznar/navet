@@ -1,3 +1,4 @@
+import type { IntegrationProviderId } from '@navet/app/types/provider';
 import type { TemperatureUnit } from '@navet/app/utils/temperature';
 import type { ReactNode } from 'react';
 import type { ClimateSiblingEntity } from '../climate-card/use-climate-card-controller';
@@ -10,6 +11,7 @@ export interface ClimateTemperaturePreset {
 export interface ClimateSettingsDialogProps {
   onCloseAutoFocus?: (event: Event) => void;
   entityId: string;
+  providerId?: IntegrationProviderId;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;

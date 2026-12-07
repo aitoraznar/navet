@@ -684,6 +684,7 @@ export function useClimateCardController({
               temperatureUnit
             )
           : formatTemperatureValue(value, temperatureUnit),
+    providerId: resolvedProviderId,
     hasTargetTemperature: liveEntity
       ? resolveClimateTargetTemperature(liveEntity) !== null
       : providerState

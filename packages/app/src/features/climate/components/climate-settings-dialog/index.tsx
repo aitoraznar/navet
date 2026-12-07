@@ -19,20 +19,23 @@ import {
   compactRepeatedLabelGroup,
 } from '@navet/app/utils/compact-device-label';
 import { getEntityTypeLabel } from '@navet/app/utils/entity-type-label';
+import { parseProviderScopedId } from '@navet/app/utils/provider-ids';
 import {
   convertDisplayTemperatureToSourceUnit,
   convertTemperatureUnitValue,
   formatTemperatureFromSourceUnit,
   formatTemperatureValueFromSourceUnit,
 } from '@navet/app/utils/temperature';
-import { Fan, Sliders, Thermometer } from 'lucide-react';
+import { CalendarClock, Fan, Sliders, Thermometer } from 'lucide-react';
 import { memo, useCallback } from 'react';
 import { climateModeIcons } from '../climate-card/climate-mode-controls';
 import { ClimateTempControls } from '../climate-card/climate-temp-controls';
 import { useClimateVisualMode } from '../climate-card/use-climate-visual-mode';
 import { ClimateAdvancedControls } from './climate-advanced-controls';
+import { ClimateScheduleTab } from './climate-schedule-tab';
 import { getClimateSettingsDialogStyles } from './styles';
 import type { ClimateSettingsDialogProps } from './types';
+import { useClimateSchedules } from './use-climate-schedules';
 
 function normalizeDisplayControlValue(value: number, temperatureUnit: 'celsius' | 'fahrenheit') {
   return temperatureUnit === 'fahrenheit' ? Math.round(value) : value;
@@ -61,6 +64,7 @@ function snapTemperatureToSourceStep(value: number, step: number, min: number) {
 
 export const ClimateSettingsDialog = memo(function ClimateSettingsDialog({
   entityId,
+  providerId,
   isOpen,
   onOpenChange,
   onCloseAutoFocus,
@@ -159,6 +163,17 @@ export const ClimateSettingsDialog = memo(function ClimateSettingsDialog({
   const handleDisplayTargetTempCommit = (nextTemp: number) => {
     (onTargetTempCommit ?? onTargetTempChange)(toSnappedSourceTemperature(nextTemp));
   };
+  const scheduleEntityId =
+    providerId === 'home_assistant'
+      ? (parseProviderScopedId(entityId)?.nativeId ?? entityId)
+      : null;
+  const schedules = useClimateSchedules(
+    isOpen &&
+      canSetTemperature &&
+      !targetRange &&
+      !!scheduleEntityId &&
+      scheduleEntityId.startsWith('climate.')
+  );
   const siblingLabels = siblingEntities
     .map((entry) => entry.entity.attributes?.friendly_name)
     .filter((label): label is string => typeof label === 'string' && label.trim().length > 0);
@@ -396,6 +411,39 @@ export const ClimateSettingsDialog = memo(function ClimateSettingsDialog({
       content: controlsTabContent,
     },
   ];
+  if (schedules.status === 'ready' && scheduleEntityId) {
+    tabs.push({
+      key: 'schedule',
+      label: t('climate.schedule.tab'),
+      icon: CalendarClock,
+      content: (
+        <ClimateScheduleTab
+          className={`space-y-4 py-6 max-sm:py-3 ${contentInsetClassName}`}
+          entityId={scheduleEntityId}
+          document={schedules.document}
+          onDocumentChange={schedules.replaceDocument}
+          sourceTemperatureUnit={effectiveSourceTemperatureUnit}
+          scale={{
+            min: controlDisplayMinTemp,
+            max: controlDisplayMaxTemp,
+            step: controlDisplayStep,
+            toDisplay: (value) =>
+              normalizeDisplayControlValue(
+                convertTemperatureUnitValue(value, effectiveSourceTemperatureUnit, temperatureUnit),
+                temperatureUnit
+              ),
+            toSource: toSnappedSourceTemperature,
+            format: (value) =>
+              formatTemperatureFromSourceUnit(
+                value,
+                effectiveSourceTemperatureUnit,
+                temperatureUnit
+              ),
+          }}
+        />
+      ),
+    });
+  }
 
   return (
     <BaseCardDialog
