@@ -11,6 +11,7 @@ import { resolveClimateModeControlOptions } from '@navet/app/features/climate/ut
 import { getClimateGaugeColor } from '@navet/app/features/climate/utils/climate-styles';
 import { convertCelsiusPresetToSourceUnit } from '@navet/app/features/climate/utils/climate-temperature-presets';
 import { useI18n, useTheme } from '@navet/app/hooks';
+import { resolveClimateScheduleEntityId } from '@navet/app/services/climate-schedule.service';
 import { invokeIntegrationNativeAction } from '@navet/app/services/integration-native-action.service';
 import { settingsSelectors } from '@navet/app/stores/selectors';
 import { useSettingsStore } from '@navet/app/stores/settings-store';
@@ -19,7 +20,6 @@ import {
   compactRepeatedLabelGroup,
 } from '@navet/app/utils/compact-device-label';
 import { getEntityTypeLabel } from '@navet/app/utils/entity-type-label';
-import { parseProviderScopedId } from '@navet/app/utils/provider-ids';
 import {
   convertDisplayTemperatureToSourceUnit,
   convertTemperatureUnitValue,
@@ -163,16 +163,9 @@ export const ClimateSettingsDialog = memo(function ClimateSettingsDialog({
   const handleDisplayTargetTempCommit = (nextTemp: number) => {
     (onTargetTempCommit ?? onTargetTempChange)(toSnappedSourceTemperature(nextTemp));
   };
-  const scheduleEntityId =
-    providerId === 'home_assistant'
-      ? (parseProviderScopedId(entityId)?.nativeId ?? entityId)
-      : null;
+  const scheduleEntityId = resolveClimateScheduleEntityId(entityId, providerId);
   const schedules = useClimateSchedules(
-    isOpen &&
-      canSetTemperature &&
-      !targetRange &&
-      !!scheduleEntityId &&
-      scheduleEntityId.startsWith('climate.')
+    isOpen && canSetTemperature && !targetRange && scheduleEntityId !== null
   );
   const siblingLabels = siblingEntities
     .map((entry) => entry.entity.attributes?.friendly_name)

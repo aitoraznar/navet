@@ -1,3 +1,5 @@
+import type { IntegrationProviderId } from '@navet/app/types/provider';
+import { parseProviderScopedId } from '@navet/app/utils/provider-ids';
 import { homeAssistantService } from './home-assistant.service';
 
 export const CLIMATE_SCHEDULE_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -91,6 +93,15 @@ async function send(type: string, payload: Record<string, unknown> = {}) {
     throw new ClimateScheduleUnavailableError('Unsupported thermostat schedule document');
   }
   return value;
+}
+
+export function resolveClimateScheduleEntityId(
+  entityId: string,
+  providerId: IntegrationProviderId | undefined
+): string | null {
+  if (providerId !== 'home_assistant') return null;
+  const nativeId = parseProviderScopedId(entityId)?.nativeId ?? entityId;
+  return nativeId.startsWith('climate.') ? nativeId : null;
 }
 
 export async function loadClimateSchedules(): Promise<ClimateScheduleDocument> {
