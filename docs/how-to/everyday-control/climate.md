@@ -38,6 +38,28 @@ temperature; the current reading continues to show the room's measured temperatu
 In the thermostat dialog, open **More actions** to edit the room or card name. Select **Controls**
 for additional device controls, then **Back to controls** to return to the thermostat.
 
+## Schedule a thermostat
+
+Home Assistant thermostats can follow a weekly schedule, for example 21 °C on weekday daytimes
+and a lower temperature at night.
+
+1. Select the thermostat, open **More actions**, and select **Schedule**.
+2. Each comfort period has its days, a **From** and **To** time, and a temperature. Select
+   **Add period** for another one, such as weekends. A period cannot cross midnight: split an
+   overnight period in two.
+3. Under **Outside these periods**, choose whether to turn the thermostat off or set a
+   temperature.
+4. Select **Save schedule**. Turn off **Run this schedule** to pause it without losing it.
+
+The schedule changes the thermostat only when a period starts or ends. A temperature you set by
+hand stays until the next change. Times follow the Home Assistant time zone, and the next change
+appears under **Run this schedule**. If a change fails, for example because the thermostat is
+offline, the section shows the error and the next change still runs.
+
+Schedules are stored and run by the Navet integration for Home Assistant, so they keep working
+while no Navet screen is open. **Schedule** appears only for Home Assistant thermostats with a
+single target temperature, once an integration version with schedules is installed.
+
 ## Humidity and water devices
 
 Humidifiers and dehumidifiers can expose a target humidity. Water heaters can expose temperature,
